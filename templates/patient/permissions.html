@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Access Permissions – Health Care PassBook{% endblock %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-up">
+  <div>
+    <h1 class="text-2xl font-extrabold text-lavender-900">Doctor Access Permissions</h1>
+    <p class="text-sm text-slate-500">
+      Privacy First: Doctors can only view your profile and health records after you explicitly grant permission below.
+    </p>
+  </div>
+
+  {% if doctors %}
+    <div class="grid md:grid-cols-2 gap-5">
+      {% for doc in doctors %}
+        {% set is_authorized = doc.id in active_links %}
+        <div class="hcp-card p-6 flex flex-col justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl {{ 'btn-purple-gradient text-white' if is_authorized else 'bg-purple-100 text-purple-700' }} flex items-center justify-center font-extrabold shrink-0">
+              {{ doc.full_name[:2].upper() }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-extrabold text-lavender-900 truncate">{{ doc.full_name }}</h3>
+                {% if is_authorized %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0">Authorized</span>
+                {% else %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 shrink-0">Restricted</span>
+                {% endif %}
+              </div>
+              <p class="text-xs font-bold text-purple-700 mt-0.5">{{ doc.doctor_profile.specialization }}</p>
+              <p class="text-xs text-slate-500 mt-1">{{ doc.doctor_profile.hospital_name or 'Independent Practice' }}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">License: {{ doc.doctor_profile.license_number }}</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-purple-100 flex items-center justify-between">
+            <span class="text-xs text-slate-500">
+              {% if is_authorized %}
+                Granted {{ active_links[doc.id].granted_at.strftime('%d %b %Y') }}
+              {% else %}
+                No access to records
+              {% endif %}
+            </span>
+
+            <form method="POST" action="{{ url_for('patient.permissions') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="doctor_id" value="{{ doc.id }}" />
+              {% if is_authorized %}
+                <input type="hidden" name="action" value="revoke" />
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 transition">
+                  Revoke Access
+                </button>
+              {% else %}
+                <input type="hidden" name="action" value="grant" />
+                <button type="submit" class="px-4 py-2 text-xs font-bold btn-purple-gradient">
+                  Grant Access
+                </button>
+              {% endif %}
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="hcp-card p-10 text-center">
+      <p class="font-bold text-lavender-900">No active doctors registered on the platform yet.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

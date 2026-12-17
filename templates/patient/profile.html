@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}My Health Profile – Health Care PassBook{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6 animate-fade-up">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold text-lavender-900">Patient Health Profile</h1>
+      <p class="text-sm text-slate-500">Keep your vitals, allergies, medications, and emergency contact up to date.</p>
+    </div>
+    {% if profile.age is not none %}
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-purple-200 shadow-sm">
+        <span class="text-xs font-bold uppercase text-slate-400">Calculated Age:</span>
+        <span class="text-base font-extrabold text-purple-700">{{ profile.age }} Years</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <form method="POST" action="{{ url_for('patient.profile') }}" class="hcp-card p-6 sm:p-8 space-y-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <!-- Personal Identity -->
+    <div>
+      <h2 class="text-sm font-extrabold uppercase tracking-wider text-purple-700 mb-4 flex items-center gap-2">
+        <i data-lucide="user" class="w-4 h-4"></i>
+        <span>Personal & Demographic Details</span>
+      </h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="full_name" class="block text-xs font-bold text-slate-600 mb-1.5">Full Name *</label>
+          <input type="text" id="full_name" name="full_name" value="{{ current_user.full_name }}" required class="hcp-input text-sm" />
+        </div>
+        <div>
+          <label for="email" class="block text-xs font-bold text-slate-600 mb-1.5">Email Address *</label>
+          <input type="email" id="email" name="email" value="{{ current_user.email }}" required class="hcp-input text-sm" />
+        </div>
+        <div>
+          <label for="date_of_birth" class="block text-xs font-bold text-slate-600 mb-1.5">Date of Birth</label>
+          <input type="date" id="date_of_birth" name="date_of_birth" value="{{ profile.date_of_birth.strftime('%Y-%m-%d') if profile.date_of_birth else '' }}" class="hcp-input text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="gender" class="block text-xs font-bold text-slate-600 mb-1.5">Gender</label>
+            <select id="gender" name="gender" class="hcp-input text-sm">
+              <option value="">Select</option>
+              {% for g in genders %}
+                <option value="{{ g }}" {{ 'selected' if profile.gender == g else '' }}>{{ g }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="blood_group" class="block text-xs font-bold text-slate-600 mb-1.5">Blood Group</label>
+            <select id="blood_group" name="blood_group" class="hcp-input text-sm">
+              <option value="">Select</option>
+              {% for bg in blood_groups %}
+                <option value="{{ bg }}" {{ 'selected' if profile.blood_group == bg else '' }}>{{ bg }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="border-purple-100" />
+
+    <!-- Clinical Info -->
+    <div>
+      <h2 class="text-sm font-extrabold uppercase tracking-wider text-purple-700 mb-4 flex items-center gap-2">
+        <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+        <span>Clinical & Medication Summary</span>
+      </h2>
+      <div class="space-y-4">
+        <div>
+          <label for="allergies" class="block text-xs font-bold text-slate-600 mb-1.5">Known Allergies</label>
+          <textarea id="allergies" name="allergies" rows="2" placeholder="e.g. Penicillin, Peanuts, Dust Mites (or None Known)" class="hcp-input text-sm">{{ profile.allergies or '' }}</textarea>
+        </div>
+        <div>
+          <label for="chronic_conditions" class="block text-xs font-bold text-slate-600 mb-1.5">Chronic Medical Conditions</label>
+          <textarea id="chronic_conditions" name="chronic_conditions" rows="2" placeholder="e.g. Asthma, Hypertension, Diabetes" class="hcp-input text-sm">{{ profile.chronic_conditions or '' }}</textarea>
+        </div>
+        <div>
+          <label for="current_medications" class="block text-xs font-bold text-slate-600 mb-1.5">Current Medications</label>
+          <textarea id="current_medications" name="current_medications" rows="2" placeholder="List ongoing prescriptions or supplements" class="hcp-input text-sm">{{ profile.current_medications or '' }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <hr class="border-purple-100" />
+
+    <!-- Emergency Contact -->
+    <div>
+      <h2 class="text-sm font-extrabold uppercase tracking-wider text-teal-700 mb-4 flex items-center gap-2">
+        <i data-lucide="phone-call" class="w-4 h-4"></i>
+        <span>Emergency Contact Person</span>
+      </h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="emergency_contact_name" class="block text-xs font-bold text-slate-600 mb-1.5">Emergency Contact Name</label>
+          <input type="text" id="emergency_contact_name" name="emergency_contact_name" value="{{ profile.emergency_contact_name or '' }}" placeholder="e.g. Rajesh Sharma (Father)" class="hcp-input text-sm" />
+        </div>
+        <div>
+          <label for="emergency_contact_number" class="block text-xs font-bold text-slate-600 mb-1.5">Emergency Contact Number</label>
+          <input type="text" id="emergency_contact_number" name="emergency_contact_number" value="{{ profile.emergency_contact_number or '' }}" placeholder="e.g. +91 98765 43210" class="hcp-input text-sm" />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <a href="{{ url_for('patient.dashboard') }}" class="px-5 py-3 text-sm font-bold btn-purple-outline">Cancel</a>
+      <button type="submit" class="px-7 py-3 text-sm font-bold btn-purple-gradient">Save Profile Changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

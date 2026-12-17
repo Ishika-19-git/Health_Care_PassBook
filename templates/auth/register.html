@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}Create Account – Health Care PassBook{% endblock %}
+
+{% block public_content %}
+<div class="min-h-screen flex items-center justify-center px-4 py-10">
+  <div class="w-full max-w-xl space-y-6 animate-fade-up">
+    <div class="text-center">
+      <a href="{{ url_for('main.landing') }}" class="inline-flex flex-col items-center">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Health Care PassBook" class="w-14 h-14 mb-2" />
+        <h1 class="text-2xl font-extrabold text-lavender-900">Create Your PassBook Account</h1>
+        <p class="text-xs font-bold text-purple-600">Your Health. Our Priority.</p>
+      </a>
+    </div>
+
+    <div class="hcp-card p-7 sm:p-8">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="space-y-2 mb-5">
+            {% for category, message in messages %}
+              <div class="px-4 py-3 rounded-xl text-xs font-semibold border
+                {% if category == 'success' %} bg-emerald-50 border-emerald-200 text-emerald-800
+                {% elif category == 'error' %} bg-rose-50 border-rose-200 text-rose-800
+                {% else %} bg-purple-50 border-purple-200 text-purple-900 {% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.register') }}" class="space-y-5">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <!-- Role Selector -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Register As</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="patient" class="peer sr-only" {{ 'checked' if selected_role != 'doctor' else '' }} />
+              <div class="p-3.5 rounded-2xl border-2 border-purple-100 bg-lavender-50/50 peer-checked:border-purple-600 peer-checked:bg-purple-50 flex items-center gap-3 transition">
+                <div class="w-9 h-9 rounded-xl bg-white text-purple-700 flex items-center justify-center shadow-sm">
+                  <i data-lucide="user" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-lavender-900">Patient</p>
+                  <p class="text-[11px] text-slate-500">Personal health vault</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="doctor" class="peer sr-only" {{ 'checked' if selected_role == 'doctor' else '' }} />
+              <div class="p-3.5 rounded-2xl border-2 border-purple-100 bg-lavender-50/50 peer-checked:border-purple-600 peer-checked:bg-purple-50 flex items-center gap-3 transition">
+                <div class="w-9 h-9 rounded-xl bg-white text-teal-600 flex items-center justify-center shadow-sm">
+                  <i data-lucide="stethoscope" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-lavender-900">Doctor</p>
+                  <p class="text-[11px] text-slate-500">Clinical access portal</p>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="full_name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Full Name *</label>
+            <input type="text" id="full_name" name="full_name" value="{{ form_data.get('full_name', '') }}" required placeholder="e.g. Ananya Verma" class="hcp-input text-sm" />
+          </div>
+          <div>
+            <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email Address *</label>
+            <input type="email" id="email" name="email" value="{{ form_data.get('email', '') }}" required placeholder="ananya@example.com" class="hcp-input text-sm" />
+          </div>
+        </div>
+
+        <!-- Patient Optional Quick Profile Fields -->
+        <div id="patient-extra-fields" class="grid sm:grid-cols-3 gap-4 pt-1">
+          <div>
+            <label for="date_of_birth" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Date of Birth</label>
+            <input type="date" id="date_of_birth" name="date_of_birth" value="{{ form_data.get('date_of_birth', '') }}" class="hcp-input text-sm" />
+          </div>
+          <div>
+            <label for="gender" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Gender</label>
+            <select id="gender" name="gender" class="hcp-input text-sm">
+              <option value="">Select</option>
+              {% for g in ['Female', 'Male', 'Non-binary', 'Prefer not to say'] %}
+                <option value="{{ g }}" {{ 'selected' if form_data.get('gender') == g else '' }}>{{ g }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="blood_group" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Blood Group</label>
+            <select id="blood_group" name="blood_group" class="hcp-input text-sm">
+              <option value="">Select</option>
+              {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                <option value="{{ bg }}" {{ 'selected' if form_data.get('blood_group') == bg else '' }}>{{ bg }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Doctor Verification Fields -->
+        <div id="doctor-extra-fields" class="hidden space-y-4 pt-1">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="specialization" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Specialization *</label>
+              <input type="text" id="specialization" name="specialization" value="{{ form_data.get('specialization', '') }}" placeholder="e.g. General Physician" class="hcp-input text-sm" />
+            </div>
+            <div>
+              <label for="license_number" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Medical License No. *</label>
+              <input type="text" id="license_number" name="license_number" value="{{ form_data.get('license_number', '') }}" placeholder="e.g. MMC-2026-10294" class="hcp-input text-sm" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="hospital_name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Hospital / Clinic</label>
+              <input type="text" id="hospital_name" name="hospital_name" value="{{ form_data.get('hospital_name', '') }}" placeholder="City Care Hospital" class="hcp-input text-sm" />
+            </div>
+            <div>
+              <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Contact Number</label>
+              <input type="text" id="phone" name="phone" value="{{ form_data.get('phone', '') }}" placeholder="+91 98765 00000" class="hcp-input text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password (Min 6 chars) *</label>
+            <input type="password" id="password" name="password" required placeholder="••••••••" class="hcp-input text-sm" />
+          </div>
+          <div>
+            <label for="confirm_password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Confirm Password *</label>
+            <input type="password" id="confirm_password" name="confirm_password" required placeholder="••••••••" class="hcp-input text-sm" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 text-sm font-bold btn-purple-gradient">
+          Complete Registration
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-purple-100 text-center text-sm text-slate-600">
+        Already registered?
+        <a href="{{ url_for('auth.login') }}" class="font-bold text-purple-700 hover:underline">Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

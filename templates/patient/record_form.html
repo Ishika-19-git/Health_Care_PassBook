@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Health Record – Health Care PassBook{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6 animate-fade-up">
+  <div class="flex items-center gap-3">
+    <a href="{{ url_for('patient.records') }}" class="p-2.5 rounded-xl bg-white border border-purple-100 text-purple-700 hover:bg-purple-50">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </a>
+    <div>
+      <h1 class="text-2xl font-extrabold text-lavender-900">
+        {{ 'Update Health Record' if mode == 'edit' else 'Upload Medical Record' }}
+      </h1>
+      <p class="text-sm text-slate-500">Reports, prescriptions, scans & clinical notes</p>
+    </div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="hcp-card p-6 sm:p-8 space-y-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div>
+      <label for="title" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Record Title *</label>
+      <input type="text" id="title" name="title" required
+        value="{{ form_data.get('title') if form_data.get('title') is not none else (record.title if record else '') }}"
+        placeholder="e.g. Complete Blood Count (CBC) Report" class="hcp-input text-sm" />
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label for="category" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Category *</label>
+        {% set current_cat = form_data.get('category') if form_data.get('category') else (record.category if record else '') %}
+        <select id="category" name="category" required class="hcp-input text-sm">
+          <option value="">Select Category</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {{ 'selected' if current_cat == cat else '' }}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="record_date" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Medical Record Date *</label>
+        <input type="date" id="record_date" name="record_date" required
+          value="{{ form_data.get('record_date') if form_data.get('record_date') else (record.record_date.strftime('%Y-%m-%d') if record else '') }}"
+          class="hcp-input text-sm" />
+      </div>
+    </div>
+
+    <div>
+      <label for="doctor_or_hospital" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Doctor or Hospital Name</label>
+      <input type="text" id="doctor_or_hospital" name="doctor_or_hospital"
+        value="{{ form_data.get('doctor_or_hospital') if form_data.get('doctor_or_hospital') is not none else (record.doctor_or_hospital or '' if record else '') }}"
+        placeholder="e.g. Dr. Rohan Deshmukh / Lotus Multispeciality Hospital" class="hcp-input text-sm" />
+    </div>
+
+    <div>
+      <label for="description" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Description / Clinical Notes</label>
+      <textarea id="description" name="description" rows="3" placeholder="Summary of test results, diagnosis, or dosage instructions..." class="hcp-input text-sm">{{ form_data.get('description') if form_data.get('description') is not none else (record.description or '' if record else '') }}</textarea>
+    </div>
+
+    <!-- Upload Box Matching Reference Mockup -->
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+        Supporting Document {{ '(Optional Replacement)' if mode == 'edit' else '(Optional)' }}
+      </label>
+      <label for="document-upload" class="cursor-pointer block rounded-2xl border-2 border-dashed border-purple-300 bg-lavender-50/70 hover:bg-purple-50 p-6 text-center transition">
+        <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto mb-2.5">
+          <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+        </div>
+        <p class="text-sm font-extrabold text-lavender-900">Choose File to Upload</p>
+        <p class="text-xs text-slate-500 mt-1">Supported: PDF, JPG, JPEG, PNG (Max 5 MB)</p>
+        <p id="file-selected-name" class="text-xs font-bold text-purple-700 mt-2">
+          {% if record and record.original_filename %}
+            Current file: {{ record.original_filename }}
+          {% endif %}
+        </p>
+        <input type="file" id="document-upload" name="document" accept=".pdf,.png,.jpg,.jpeg" class="hidden" />
+      </label>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <a href="{{ url_for('patient.records') }}" class="px-5 py-3 text-sm font-bold btn-purple-outline">Cancel</a>
+      <button type="submit" class="px-7 py-3 text-sm font-bold btn-purple-gradient">
+        {{ 'Save Changes' if mode == 'edit' else 'Save Health Record' }}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

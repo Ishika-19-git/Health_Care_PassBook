@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard – Health Care PassBook{% endblock %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-up">
+  <!-- Doctor Header Banner -->
+  <div class="hcp-hero-gradient rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">
+          <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
+          <span>Verified Doctor Portal</span>
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold">{{ current_user.full_name }}</h1>
+        {% if doc_profile %}
+          <p class="text-sm text-purple-100">
+            {{ doc_profile.specialization }} • {{ doc_profile.hospital_name or 'Clinical Practice' }} (License: {{ doc_profile.license_number }})
+          </p>
+        {% endif %}
+      </div>
+      <div class="flex gap-4">
+        <div class="px-5 py-3 rounded-2xl bg-white/15 border border-white/20 text-center">
+          <p class="text-2xl font-extrabold">{{ authorized_patients|length }}</p>
+          <p class="text-[11px] uppercase tracking-wider text-purple-100">Authorized Patients</p>
+        </div>
+        <div class="px-5 py-3 rounded-2xl bg-white/15 border border-white/20 text-center">
+          <p class="text-2xl font-extrabold">{{ total_accessible_records }}</p>
+          <p class="text-[11px] uppercase tracking-wider text-purple-100">Permitted Records</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Notice -->
+  <div class="p-4 rounded-2xl bg-white border border-purple-200 flex items-center gap-3 text-xs sm:text-sm text-slate-600">
+    <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+      <i data-lucide="lock" class="w-4 h-4"></i>
+    </div>
+    <p>
+      <span class="font-bold text-lavender-900">Consent-Based Clinical View:</span> Only patients who have explicitly authorized your account appear below. Private records of non-consenting patients remain strictly inaccessible.
+    </p>
+  </div>
+
+  <!-- Authorized Patients List -->
+  <div class="space-y-4">
+    <h2 class="text-lg font-extrabold text-lavender-900">Patients Who Authorized You</h2>
+
+    {% if authorized_patients %}
+      <div class="grid md:grid-cols-2 gap-5">
+        {% for item in authorized_patients %}
+          {% set p_user = item.user %}
+          {% set p_prof = item.profile %}
+          <div class="hcp-card hcp-card-hover p-6 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl btn-purple-gradient flex items-center justify-center font-extrabold text-white">
+                  {{ p_user.full_name[:2].upper() }}
+                </div>
+                <div>
+                  <h3 class="font-extrabold text-lg text-lavender-900">{{ p_user.full_name }}</h3>
+                  <p class="text-xs text-slate-500">{{ p_user.email }}</p>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">
+                {{ p_prof.blood_group if p_prof and p_prof.blood_group else 'N/A' }}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2.5 rounded-xl bg-lavender-50">
+                <p class="text-slate-400 font-semibold">Age</p>
+                <p class="font-extrabold text-lavender-900 mt-0.5">{{ (p_prof.age ~ ' yrs') if p_prof and p_prof.age is not none else '—' }}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-lavender-50">
+                <p class="text-slate-400 font-semibold">Gender</p>
+                <p class="font-extrabold text-lavender-900 mt-0.5">{{ p_prof.gender if p_prof and p_prof.gender else '—' }}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-lavender-50">
+                <p class="text-slate-400 font-semibold">Records</p>
+                <p class="font-extrabold text-purple-700 mt-0.5">{{ item.record_count }}</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-purple-100 flex items-center justify-between">
+              <span class="text-[11px] text-slate-400">Authorized on {{ item.granted_at.strftime('%d %b %Y') }}</span>
+              <a href="{{ url_for('doctor.patient_detail', patient_id=p_user.id) }}" class="px-4 py-2 text-xs font-bold btn-purple-gradient inline-flex items-center gap-1.5">
+                <span>Inspect PassBook</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="hcp-card p-10 text-center space-y-2">
+        <i data-lucide="user-x" class="w-10 h-10 text-purple-400 mx-auto"></i>
+        <h3 class="font-extrabold text-lavender-900">No Authorized Patients Yet</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">
+          When a patient grants access to your profile from their PassBook, their medical summary and records will appear here.
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

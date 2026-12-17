@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor's Feedback – Health Care PassBook{% endblock %}
+
+{% block content %}
+
+<div class="space-y-6">
+
+    <div class="flex items-center gap-3">
+        <a href="{{ url_for('patient.dashboard') }}"
+           class="p-2.5 rounded-xl bg-white border border-purple-100 text-purple-700">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+
+        <div>
+            <h1 class="text-2xl font-extrabold text-lavender-900">
+                Doctor's Feedback
+            </h1>
+
+            <p class="text-sm text-slate-500">
+                Medical observations and advice from your authorized doctors.
+            </p>
+        </div>
+    </div>
+
+    {% if feedback_items %}
+
+        {% for feedback in feedback_items %}
+
+        <div class="hcp-card p-6 space-y-4">
+
+            <div class="flex justify-between items-center flex-wrap gap-2">
+
+                <div>
+                    <h2 class="font-extrabold text-lg text-lavender-900">
+                        Dr. {{ doctor_names.get(feedback.doctor_id, 'Doctor') }}
+                    </h2>
+
+                    <p class="text-xs text-slate-500">
+                        {{ feedback.created_at.strftime('%d %B %Y, %I:%M %p') }}
+                    </p>
+                </div>
+
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
+                    Medical Feedback
+                </span>
+
+            </div>
+
+            <div class="p-4 rounded-xl bg-purple-50">
+
+                <h3 class="font-bold text-purple-900 mb-2">
+                    Medical Observation
+                </h3>
+
+                <p class="text-sm text-slate-700">
+                    {{ feedback.observation }}
+                </p>
+
+            </div>
+
+            {% if feedback.medicine_to_avoid %}
+
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-100">
+
+                <h3 class="font-bold text-rose-800 mb-2">
+                    Medicine to Avoid
+                </h3>
+
+                <p class="text-sm text-slate-700">
+                    {{ feedback.medicine_to_avoid }}
+                </p>
+
+                {% if feedback.reason_to_avoid %}
+                <p class="text-sm text-slate-600 mt-2">
+                    <strong>Reason:</strong>
+                    {{ feedback.reason_to_avoid }}
+                </p>
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+            {% if feedback.suggested_replacement %}
+
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+
+                <h3 class="font-bold text-emerald-800 mb-2">
+                    Suggested Replacement
+                </h3>
+
+                <p class="text-sm text-slate-700">
+                    {{ feedback.suggested_replacement }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+            {% if feedback.additional_advice %}
+
+            <div>
+                <h3 class="font-bold text-slate-800 mb-2">
+                    Additional Advice
+                </h3>
+
+                <p class="text-sm text-slate-600">
+                    {{ feedback.additional_advice }}
+                </p>
+            </div>
+
+            {% endif %}
+
+            {% if feedback.follow_up_required %}
+
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-bold">
+                Follow-up consultation required.
+            </div>
+
+            {% endif %}
+
+            <div class="text-xs text-slate-500 border-t pt-3">
+                Do not change or discontinue prescribed medication without consulting your doctor.
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="hcp-card p-10 text-center">
+
+            <i data-lucide="clipboard-list"
+               class="w-12 h-12 mx-auto text-purple-300 mb-4"></i>
+
+            <h2 class="text-lg font-extrabold text-lavender-900">
+                No Medical Feedback Yet
+            </h2>
+
+            <p class="text-sm text-slate-500 mt-2">
+                Feedback from your authorized doctors will appear here.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

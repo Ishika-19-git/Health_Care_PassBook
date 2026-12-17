@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}{{ record.title }} – Health Care PassBook{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6 animate-fade-up">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('patient.records') }}" class="p-2.5 rounded-xl bg-white border border-purple-100 text-purple-700 hover:bg-purple-50">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+      </a>
+      <div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800">{{ record.category }}</span>
+        <h1 class="text-2xl font-extrabold text-lavender-900 mt-1">{{ record.title }}</h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <a href="{{ url_for('patient.edit_record', record_id=record.id) }}" class="px-4 py-2.5 text-sm font-bold btn-purple-outline inline-flex items-center gap-2">
+        <i data-lucide="pencil" class="w-4 h-4"></i>
+        <span>Edit</span>
+      </a>
+      <form method="POST" action="{{ url_for('patient.delete_record', record_id=record.id) }}" onsubmit="return confirm('Delete this medical record permanently?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="px-4 py-2.5 text-sm font-bold rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center gap-2">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Delete</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="hcp-card p-6 sm:p-8 space-y-6">
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="p-4 rounded-2xl bg-lavender-50/70">
+        <p class="text-xs font-bold uppercase text-slate-400">Medical Record Date</p>
+        <p class="text-base font-extrabold text-lavender-900 mt-1">{{ record.record_date.strftime('%d %B %Y') }}</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-lavender-50/70">
+        <p class="text-xs font-bold uppercase text-slate-400">Doctor / Hospital</p>
+        <p class="text-base font-extrabold text-lavender-900 mt-1">{{ record.doctor_or_hospital or 'Not specified' }}</p>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Clinical Notes & Description</h2>
+      <div class="p-4 rounded-2xl bg-lavender-50/50 border border-purple-100 text-sm text-slate-700 leading-relaxed">
+        {{ record.description or 'No additional clinical description provided for this record.' }}
+      </div>
+    </div>
+
+    <div>
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Supporting Medical Document</h2>
+      {% if record.stored_filename %}
+        <div class="p-4 rounded-2xl bg-teal-50/60 border border-teal-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-white text-teal-700 flex items-center justify-center shadow-sm">
+              <i data-lucide="file-check" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="font-bold text-sm text-lavender-900">{{ record.original_filename }}</p>
+              <p class="text-xs text-slate-500 uppercase">{{ record.file_ext }} Document • Protected Access</p>
+            </div>
+          </div>
+          <a href="{{ url_for('main.serve_record_file', record_id=record.id) }}" target="_blank" class="px-5 py-2.5 text-xs font-bold btn-purple-gradient inline-flex items-center justify-center gap-2">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>Open / Download File</span>
+          </a>
+        </div>
+
+        {% if record.file_ext in ['png', 'jpg', 'jpeg'] %}
+          <div class="mt-4 rounded-2xl overflow-hidden border border-purple-100 bg-white p-2">
+            <img src="{{ url_for('main.serve_record_file', record_id=record.id) }}" alt="{{ record.title }}" class="max-h-96 mx-auto rounded-xl object-contain" />
+          </div>
+        {% endif %}
+      {% else %}
+        <p class="text-sm text-slate-500 italic">No supporting document was uploaded for this record.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

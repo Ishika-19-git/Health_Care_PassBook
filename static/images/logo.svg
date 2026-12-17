@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="heartGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="55%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#4C1D95"/>
+    </linearGradient>
+    <linearGradient id="mintGrad" x1="75" y1="15" x2="110" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft Lavender Aura -->
+  <circle cx="60" cy="62" r="50" fill="#EDE9FE" opacity="0.7"/>
+  <!-- Heart Shape -->
+  <path d="M60 101C60 101 18 75.5 18 44.5C18 30.8 28.8 20 42.2 20C50.1 20 56.9 23.9 60 29.7C63.1 23.9 69.9 20 77.8 20C91.2 20 102 30.8 102 44.5C102 75.5 60 101 60 101Z" fill="url(#heartGrad)"/>
+  <!-- ECG Pulse Line -->
+  <path d="M26 55H42L48 41L56 69L64 47L70 55H94" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Medical Cross Badge -->
+  <circle cx="94" cy="26" r="14" fill="#FFFFFF"/>
+  <path d="M94 19V33M87 26H101" stroke="url(#mintGrad)" stroke-width="4" stroke-linecap="round"/>
+</svg>
